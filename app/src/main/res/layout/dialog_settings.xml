@@ -8,56 +8,51 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Gemini API Key (Miễn phí tại aistudio.google.com):"
+        android:text="Gemini API Key:"
         android:textColor="@color/text_primary"
-        android:textSize="13sp"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <EditText
         android:id="@+id/etApiKey"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:hint="Dán khóa AIza... vào đây"
+        android:hint="AIza..."
         android:inputType="textNoSuggestions"
-        android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary" />
+        android:textColor="@color/text_primary" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Từ khóa gọi trợ lý (mặc định: nhi, my, nhi my):"
+        android:layout_marginTop="10dp"
+        android:text="Link RTSP Cam hành trình (để trống để tự dò):"
         android:textColor="@color/text_primary"
-        android:textSize="13sp"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etRtspUrl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="rtsp://192.168.1.254/xxx.mov"
+        android:inputType="textUri"
+        android:textColor="@color/text_primary" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Từ khóa gọi trợ lý:"
+        android:textColor="@color/text_primary"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <EditText
         android:id="@+id/etWakeWord"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
         android:hint="nhi, my, nhi my"
         android:inputType="text"
-        android:textColor="@color/text_primary" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Phong cách trả lời AI:"
-        android:textColor="@color/text_primary"
-        android:textSize="13sp"
-        android:textStyle="bold" />
-
-    <EditText
-        android:id="@+id/etSystemPrompt"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="top|start"
-        android:inputType="textMultiLine"
-        android:minLines="2"
         android:textColor="@color/text_primary" />
 
 </LinearLayout>

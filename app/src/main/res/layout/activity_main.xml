@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
@@ -20,14 +21,14 @@
             android:layout_height="wrap_content"
             android:text="● NHI MY CAR AI"
             android:textColor="@color/text_primary"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvWakeStatus"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
@@ -41,15 +42,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
-            android:text="Gọi 'Nhi My' "
+            android:text="Nhi My "
             android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <Button
             android:id="@+id/btnExpressway"
             android:layout_width="wrap_content"
             android:layout_height="34dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="4dp"
             android:backgroundTint="#78350F"
             android:paddingHorizontal="8dp"
             android:text="Soi TL-MT"
@@ -60,7 +61,7 @@
             android:id="@+id/btnSettings"
             android:layout_width="wrap_content"
             android:layout_height="34dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="4dp"
             android:backgroundTint="@color/surface_elevated"
             android:paddingHorizontal="8dp"
             android:text="Cài đặt"
@@ -71,7 +72,7 @@
             android:id="@+id/btnNormalPhone"
             android:layout_width="wrap_content"
             android:layout_height="34dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="4dp"
             android:backgroundTint="@color/surface_elevated"
             android:paddingHorizontal="8dp"
             android:text="Về ĐT"
@@ -79,40 +80,60 @@
             android:textSize="11sp" />
     </LinearLayout>
 
-    <!-- MAIN SPLIT CAR DASHBOARD (LEFT: WAZE LIVE MAP + GPS SPEED | RIGHT: LILY AI + CAMERA LAUNCH) -->
+    <!-- MAIN SPLIT CAR DASHBOARD (LEFT: WAZE LIVE + SPEED + TRAFFIC LIGHT | RIGHT: RTSP DASHCAM / NHI MY CHAT) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="horizontal">
 
-        <!-- LEFT 60%: LIVE WAZE TRAFFIC MAP + GPS SPEEDOMETER -->
+        <!-- LEFT 58%: WAZE LIVE MAP + AUTO SPEED + TRAFFIC SIGNAL ALERT -->
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="6">
+            android:layout_weight="58">
 
             <WebView
                 android:id="@+id/webMap"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
-            <!-- Road Name Pill -->
-            <TextView
-                android:id="@+id/tvRoadInfo"
+            <!-- Top Left: Road Name + Traffic Light Warning -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|start"
                 android:layout_margin="8dp"
-                android:background="@drawable/bg_speed_box"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
-                android:text="Waze Kẹt Xe Live • Đang lấy GPS..."
-                android:textColor="@color/text_primary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
 
-            <!-- Speedometer + Auto Speed Limit Sign -->
+                <TextView
+                    android:id="@+id/tvRoadInfo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_speed_box"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="Waze Kẹt Xe Live • Đang lấy GPS..."
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvTrafficSignal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:background="@drawable/bg_alert_box"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="🚦 Chú ý đèn tín hiệu giao thông phía trước"
+                    android:textColor="#FEF3C7"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Bottom Left: Speedometer + Auto Speed Limit -->
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -122,8 +143,7 @@
                 android:orientation="horizontal">
 
                 <LinearLayout
-                    android:id="@+id/boxSpeed"
-                    android:layout_width="90dp"
+                    android:layout_width="88dp"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_speed_box"
                     android:gravity="center"
@@ -164,7 +184,7 @@
             <Button
                 android:id="@+id/btnRecenterMap"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="34dp"
                 android:layout_gravity="bottom|end"
                 android:layout_margin="10dp"
                 android:backgroundTint="@color/surface_card"
@@ -173,21 +193,118 @@
                 android:textSize="11sp" />
         </FrameLayout>
 
-        <!-- RIGHT 40%: LILY AI HANDS-FREE PANEL + CAMERA SHORTCUTS -->
+        <!-- RIGHT 42%: TAB SWITCHER (VIIDURE RTSP CAM LIVE vs NHI MY AI CHAT) -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="4"
+            android:layout_weight="42"
             android:background="@color/bg_dark"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:padding="6dp">
 
+            <!-- Right Panel Tabs -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layout_marginBottom="4dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/tabCamLive"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="3dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/leica_red"
+                    android:text="Cam Xe (RTSP)"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/tabChatAI"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/surface_elevated"
+                    android:text="Trợ lý Nhi My"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- PANEL A: VIIDURE RTSP LIVE PLAYER -->
+            <FrameLayout
+                android:id="@+id/panelRtspCam"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="#000000">
+
+                <androidx.media3.ui.PlayerView
+                    android:id="@+id/rtspPlayerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:resize_mode="zoom"
+                    app:use_controller="false" />
+
+                <!-- Standby / Auto-Scan Overlay -->
+                <LinearLayout
+                    android:id="@+id/camOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#DD020617"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:id="@+id/tvCamStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="Kết nối Wi-Fi cam hành trình rồi bấm Tự dò Cam Xe"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnAutoScanCam"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="10dp"
+                        android:backgroundTint="@color/leica_red"
+                        android:text="Tự dò Cam Xe (Wi-Fi)"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvCamBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="6dp"
+                    android:background="#AA000000"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:text="● CAM XE RTSP"
+                    android:textColor="@color/accent_green"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <!-- PANEL B: NHI MY AI CHAT HISTORY -->
             <ScrollView
                 android:id="@+id/scrollChat"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:fillViewport="true">
+                android:fillViewport="true"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:id="@+id/chatContainer"
@@ -196,33 +313,33 @@
                     android:orientation="vertical" />
             </ScrollView>
 
-            <!-- Quick Cam & Voice Row -->
+            <!-- Voice Quick Controls -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="5dp"
                 android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/btnListenNow"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="38dp"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:backgroundTint="@color/leica_red"
                     android:text="Gọi Nhi My ngay"
                     android:textColor="#FFFFFF"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <Button
                     android:id="@+id/btnStopVoice"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
+                    android:layout_height="38dp"
                     android:backgroundTint="@color/surface_elevated"
                     android:text="Im"
                     android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
@@ -230,7 +347,7 @@
     <!-- BOTTOM 1-TAP CAR APP DOCK -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="44dp"
         android:background="@color/surface_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -239,7 +356,7 @@
         <Button
             android:id="@+id/dockVietmap"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:backgroundTint="#451A03"
@@ -250,7 +367,7 @@
         <Button
             android:id="@+id/dockGMap"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:backgroundTint="#064E3B"
@@ -261,7 +378,7 @@
         <Button
             android:id="@+id/dockWYN"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:backgroundTint="#3B0764"
@@ -272,7 +389,7 @@
         <Button
             android:id="@+id/dockWaze"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:backgroundTint="#0C4A6E"
@@ -283,29 +400,29 @@
         <Button
             android:id="@+id/dockCamXe"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:backgroundTint="#7F1D1D"
-            android:text="Cam Xe"
+            android:text="Viidure"
             android:textColor="#FCA5A5"
             android:textSize="11sp" />
 
         <Button
-            android:id="@+id/dockDroidCam"
+            android:id="@+id/dockLily"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:backgroundTint="#1E293B"
-            android:text="Cam Phụ"
+            android:text="Lily 3D"
             android:textColor="#E2E8F0"
             android:textSize="11sp" />
 
         <Button
             android:id="@+id/dockZalo"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="36dp"
             android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:backgroundTint="#1E3A8A"

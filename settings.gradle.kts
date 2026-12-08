@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "LeitzVoiceAI"
+rootProject.name = "NhiMyCarAI"
 include(":app")
