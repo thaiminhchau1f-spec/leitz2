@@ -1,1 +1,1 @@
-# ProGuard rules for LeitzVoiceAI
+# ProGuard rules
