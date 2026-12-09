@@ -551,14 +551,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener, LocationL
             lower.contains("viidure") || lower.contains("cam xe") -> { speakAndLaunch("Đang mở Viidure", "com.vidure.app", "Viidure"); return }
             lower.contains("zalo") -> { speakAndLaunch("Đang mở Zalo", "com.zing.zalo", "Zalo"); return }
             lower.startsWith("dẫn đường") || lower.startsWith("chỉ đường") || lower.contains("đi đến ") || lower.contains("đi tới ") -> {
-                val dest = cmd.replace(Regex("(?i)^(dẫn đường|chỉ đường|đi)\s*(đến|tới|về|ra|vào)?\s*"), "").trim()
+                val dest = cmd.replace(Regex("(?i)^(dẫn đường|chỉ đường|đi)\\s*(đến|tới|về|ra|vào)?\\s*"), "").trim()
                 if (dest.isNotEmpty()) {
                     navigateToDestination(dest)
                     return
                 }
             }
             lower.startsWith("soi ") || lower.contains("xem kẹt xe") || lower.contains("kiểm tra kẹt xe") || lower.contains("kẹt xe ở ") -> {
-                val place = cmd.replace(Regex("(?i)(soi|xem|kiểm tra)\s*(kẹt xe|giao thông|đường)?\s*(ở|tại|đoạn|khu vực)?\s*"), "").trim()
+                val place = cmd.replace(Regex("(?i)(soi|xem|kiểm tra)\\s*(kẹt xe|giao thông|đường)?\\s*(ở|tại|đoạn|khu vực)?\\s*"), "").trim()
                 if (place.isNotEmpty()) {
                     searchAndShowOnWaze(place)
                     return
