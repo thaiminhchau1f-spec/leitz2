@@ -485,7 +485,18 @@ class VoiceControlService : Service(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun processUserCommand(cmd: String) {
+    private fun stripWakeWords(raw: String): String {
+        var cleaned = raw.trim()
+        val leadRegex = Regex("(?i)^((nhi\\s*my|nhi\\s*mi|nhi|my|mi)\\s*(ơi|oi)|ê\\s*(nhi|my|mi))[,\\.\\s!?]*")
+        val trailRegex = Regex("(?i)[,\\.\\s!?]*((nhi\\s*my|nhi\\s*mi|nhi|my|mi)\\s*(ơi|oi))+$")
+        repeat(3) {
+            cleaned = cleaned.replace(leadRegex, "").replace(trailRegex, "").trim(' ', ',', '.', '?', '!', ':')
+        }
+        return cleaned
+    }
+
+    private fun processUserCommand(rawCmd: String) {
+        val cmd = stripWakeWords(rawCmd).ifEmpty { rawCmd.trim() }
         VoiceBridge.postChat("Bạn", cmd)
         val lower = cmd.lowercase(Locale("vi", "VN")).trim()
         val acc = NhiMyAccessibilityService.instance
@@ -648,8 +659,8 @@ class VoiceControlService : Service(), TextToSpeech.OnInitListener {
                 speak("Đang tự động dò camera hành trình")
                 return
             }
-            lower.startsWith("dẫn đường") || lower.startsWith("chỉ đường") || lower.contains("đi đến ") || lower.contains("đi tới ") -> {
-                val dest = cmd.replace(Regex("(?i)^(dẫn đường|chỉ đường|đi)\\s*(đến|tới|về|ra|vào)?\\s*"), "").trim()
+            lower.contains("dẫn đường") || lower.contains("chỉ đường") || lower.contains("đi đến ") || lower.contains("đi tới ") || lower.startsWith("về ") -> {
+                val dest = cmd.replace(Regex("(?i)^.*?(dẫn đường|chỉ đường|đi đến|đi tới|về)\\s*(đến|tới|về|ra|vào)?\\s*"), "").trim()
                 if (dest.isNotEmpty()) {
                     navigateToDestination(dest)
                     return
@@ -995,7 +1006,7 @@ class VoiceControlService : Service(), TextToSpeech.OnInitListener {
     private fun transcribeMekongAudioWithGemini(apiKey: String, file: File): String? {
         return try {
             val b64 = Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
-            val endpoint = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey")
+            val useExpressFirst = apiKey.startsWith("AQ.")
             val prompt = "Bạn là thư ký am hiểu giọng nói người Miền Tây Nam Bộ (Việt Nam). Hãy nghe đoạn ghi âm này và chuyển thành văn bản tiếng Việt chuẩn chính tả, sửa triệt để các lỗi phát âm vùng miền (dấu hỏi/ngã, âm cuối -n/-ng, -t/-c, v/d/gi, từ khẩu ngữ địa phương) thành câu tự nhiên, rõ nghĩa, có dấu chấm phẩy và viết hoa đúng chuẩn. CHỈ trả về đúng đoạn văn bản đã soạn, không thêm lời giải thích hay dấu ngoặc kép."
 
             val parts = JSONArray().apply {
@@ -1013,7 +1024,7 @@ class VoiceControlService : Service(), TextToSpeech.OnInitListener {
                 put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
                 put("generationConfig", JSONObject().put("temperature", 0.2).put("maxOutputTokens", 400))
             }
-            callGeminiRaw(endpoint, payload)
+            callGeminiSmart(apiKey, payload, useExpressFirst).first
         } catch (_: Exception) {
             null
         }
@@ -1031,7 +1042,7 @@ class VoiceControlService : Service(), TextToSpeech.OnInitListener {
         scope.launch {
             val polished = withContext(Dispatchers.IO) {
                 try {
-                    val endpoint = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey")
+                    val useExpressFirst = apiKey.startsWith("AQ.")
                     val tone = if (formal) "lịch sự, chuyên nghiệp để gửi đối tác hoặc công việc" else "tự nhiên, thân thiện để nhắn tin Zalo"
                     val prompt = "Người dùng là người Miền Tây Nam Bộ nói giọng địa phương nên Google Voice nhận diện có thể sai dấu hỏi/ngã, sai âm cuối -n/-ng, -t/-c, v/d hoặc thiếu dấu câu. Hãy chỉnh lại câu sau thành văn bản tiếng Việt chuẩn chính tả, $tone, giữ đúng ý người nói. CHỈ trả về đúng câu văn bản kết quả, không giải thích:\n$rawText"
                     val payload = JSONObject().apply {
@@ -1045,7 +1056,7 @@ class VoiceControlService : Service(), TextToSpeech.OnInitListener {
                         )
                         put("generationConfig", JSONObject().put("temperature", 0.2).put("maxOutputTokens", 300))
                     }
-                    callGeminiRaw(endpoint, payload)
+                    callGeminiSmart(apiKey, payload, useExpressFirst).first
                 } catch (_: Exception) {
                     null
                 }
@@ -1125,25 +1136,27 @@ class VoiceControlService : Service(), TextToSpeech.OnInitListener {
                 .put("parts", JSONArray().put(JSONObject().put("text", userText)))
         )
 
-        val endpoint = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey")
+        val useExpressFirst = apiKey.startsWith("AQ.")
         val payloadWithSearch = JSONObject().apply {
-            put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemText))))
+            put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemText))))
             put("contents", contents)
             put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
             put("generationConfig", JSONObject().put("temperature", 0.4).put("maxOutputTokens", 350))
         }
 
-        var raw = callGeminiRaw(endpoint, payloadWithSearch)
+        var (raw, errInfo) = callGeminiSmart(apiKey, payloadWithSearch, useExpressFirst)
         if (raw == null) {
             val payloadNoSearch = JSONObject().apply {
-                put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemText))))
+                put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemText))))
                 put("contents", contents)
                 put("generationConfig", JSONObject().put("temperature", 0.4).put("maxOutputTokens", 350))
             }
-            raw = callGeminiRaw(endpoint, payloadNoSearch)
+            val res2 = callGeminiSmart(apiKey, payloadNoSearch, useExpressFirst)
+            raw = res2.first
+            errInfo = res2.second
         }
 
-        if (raw == null) return "Không kết nối được Gemini AI lúc này, bạn kiểm tra lại mạng hoặc API Key nhé."
+        if (raw == null) return "Lỗi kết nối Gemini ($errInfo). Bạn kiểm tra lại mạng hoặc đổi API Key trong Cài đặt nhé."
 
         history.add("user" to userText)
         history.add("model" to raw)
@@ -1215,11 +1228,26 @@ class VoiceControlService : Service(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun callGeminiRaw(endpoint: URL, payload: JSONObject): String? {
+    private fun callGeminiSmart(apiKey: String, payload: JSONObject, preferVertexExpress: Boolean): Pair<String?, String> {
+        val aiStudioUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        val vertexExpressUrl = "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent"
+        val urls = if (preferVertexExpress) listOf(vertexExpressUrl, aiStudioUrl) else listOf(aiStudioUrl, vertexExpressUrl)
+
+        var lastErr = "no_response"
+        for (urlStr in urls) {
+            val (text, err) = postGeminiEndpoint(URL(urlStr), apiKey, payload)
+            if (text != null) return Pair(text, "")
+            lastErr = err
+        }
+        return Pair(null, lastErr)
+    }
+
+    private fun postGeminiEndpoint(endpoint: URL, apiKey: String, payload: JSONObject): Pair<String?, String> {
         return try {
             val conn = (endpoint.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                setRequestProperty("x-goog-api-key", apiKey)
                 connectTimeout = 15000
                 readTimeout = 25000
                 doOutput = true
@@ -1229,19 +1257,27 @@ class VoiceControlService : Service(), TextToSpeech.OnInitListener {
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             conn.disconnect()
-            if (code !in 200..299 || body.isBlank()) return null
+            if (code !in 200..299 || body.isBlank()) {
+                val shortReason = try {
+                    JSONObject(body).optJSONObject("error")?.optString("status", "HTTP $code").orEmpty()
+                } catch (_: Exception) {
+                    "HTTP $code"
+                }
+                return Pair(null, "HTTP $code $shortReason".trim())
+            }
 
             val root = JSONObject(body)
-            val candidates = root.optJSONArray("candidates") ?: return null
-            if (candidates.length() == 0) return null
-            val parts = candidates.getJSONObject(0).optJSONObject("content")?.optJSONArray("parts") ?: return null
+            val candidates = root.optJSONArray("candidates") ?: return Pair(null, "empty_candidates")
+            if (candidates.length() == 0) return Pair(null, "no_candidates")
+            val parts = candidates.getJSONObject(0).optJSONObject("content")?.optJSONArray("parts") ?: return Pair(null, "no_parts")
             val sb = StringBuilder()
             for (i in 0 until parts.length()) {
                 sb.append(parts.getJSONObject(i).optString("text", ""))
             }
-            sb.toString().trim().takeIf { it.isNotEmpty() }
-        } catch (_: Exception) {
-            null
+            val res = sb.toString().trim().takeIf { it.isNotEmpty() }
+            if (res != null) Pair(res, "") else Pair(null, "empty_text")
+        } catch (e: Exception) {
+            Pair(null, e.javaClass.simpleName)
         }
     }
 

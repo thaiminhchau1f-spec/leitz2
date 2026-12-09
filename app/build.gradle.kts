@@ -11,8 +11,8 @@ android {
         applicationId = "com.leitz.voiceai"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "4.0"
+        versionCode = 6
+        versionName = "4.1"
     }
 
     buildTypes {

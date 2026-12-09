@@ -152,6 +152,20 @@ class MainActivity : AppCompatActivity(), LocationListener {
         )
 
         ensurePermissionsAndStart()
+        handleAssistIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAssistIntent(intent)
+    }
+
+    private fun handleAssistIntent(intent: Intent?) {
+        val act = intent?.action ?: return
+        if (act == Intent.ACTION_ASSIST || act == Intent.ACTION_VOICE_COMMAND) {
+            sendServiceAction(VoiceControlService.ACTION_LISTEN_NOW)
+        }
     }
 
     private fun bindVoiceBridge() {

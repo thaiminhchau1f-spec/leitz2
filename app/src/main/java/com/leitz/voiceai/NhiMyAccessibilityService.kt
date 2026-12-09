@@ -5,6 +5,10 @@ import android.accessibilityservice.GestureDescription
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.view.KeyEvent
+import androidx.core.content.ContextCompat
 import android.graphics.Path
 import android.os.Bundle
 import android.view.accessibility.AccessibilityEvent
@@ -29,6 +33,29 @@ class NhiMyAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // Passive observer; actions are dispatched on demand via voice commands.
+    }
+
+    override fun onKeyEvent(event: KeyEvent?): Boolean {
+        if (event != null && event.action == KeyEvent.ACTION_DOWN) {
+            if (event.keyCode == KeyEvent.KEYCODE_VOICE_ASSIST ||
+                event.keyCode == KeyEvent.KEYCODE_ASSIST ||
+                event.keyCode == KeyEvent.KEYCODE_HEADSETHOOK
+            ) {
+                val svc = Intent(this, VoiceControlService::class.java).apply {
+                    action = VoiceControlService.ACTION_LISTEN_NOW
+                }
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        ContextCompat.startForegroundService(this, svc)
+                    } else {
+                        startService(svc)
+                    }
+                } catch (_: Exception) {
+                }
+                return true
+            }
+        }
+        return super.onKeyEvent(event)
     }
 
     override fun onInterrupt() {
