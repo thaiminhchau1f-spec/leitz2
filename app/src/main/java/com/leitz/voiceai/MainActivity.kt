@@ -39,7 +39,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.ui.PlayerView
 import com.google.android.material.switchmaterial.SwitchMaterial
 import kotlinx.coroutines.CoroutineScope
@@ -304,11 +303,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener, LocationL
         val url = scanQueue[scanIndex]
         tvCamStatus.text = "Đang tự dò Cam Xe (${scanIndex + 1}/${scanQueue.size})...\n$url"
         try {
-            val mediaSource = RtspMediaSource.Factory()
-                .setTimeoutMs(3500L)
-                .createMediaSource(MediaItem.fromUri(url))
             exoPlayer?.stop()
-            exoPlayer?.setMediaSource(mediaSource)
+            exoPlayer?.setMediaItem(MediaItem.fromUri(url))
             exoPlayer?.prepare()
             exoPlayer?.playWhenReady = true
         } catch (_: Exception) {
