@@ -5,31 +5,55 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Setup Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
 
       - name: Build Debug APK
         run: |
-          if [ -f "LeitzVoiceAI/build.gradle.kts" ]; then cd LeitzVoiceAI; fi
+          if [ -f "NhiMy_Assistant/build.gradle.kts" ]; then cd NhiMy_Assistant; fi
           gradle assembleDebug --no-daemon
 
-      - name: Upload LeitzVoiceAI APK
-        uses: actions/upload-artifact@v4
+      - name: Upload Nhi My Tro Ly APK Artifact
+        uses: actions/upload-artifact@v7
         with:
-          name: LeitzVoiceAI-APK
+          name: NhiMy-TroLy-APK
           path: "**/app/build/outputs/apk/debug/app-debug.apk"
+
+      - name: Publish Latest APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ROOT_DIR="."
+          if [ -f "NhiMy_Assistant/build.gradle.kts" ]; then ROOT_DIR="NhiMy_Assistant"; fi
+          APK_PATH="$ROOT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+          cp "$APK_PATH" "NhiMy_TroLy_Latest.apk"
+
+          VER_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' "$ROOT_DIR/app/build.gradle.kts" | head -n1)
+          VER_CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' "$ROOT_DIR/app/build.gradle.kts" | head -n1)
+          TITLE="Trợ Lý Nhi My v${VER_NAME:-7.3.5} (Build ${VER_CODE:-67})"
+          NOTES="Bản cài đặt tự động mới nhất (${TITLE})."
+
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "$TITLE" --notes "$NOTES"
+            gh release upload latest NhiMy_TroLy_Latest.apk --clobber
+          else
+            gh release create latest NhiMy_TroLy_Latest.apk --title "$TITLE" --notes "$NOTES" --latest
+          fi
