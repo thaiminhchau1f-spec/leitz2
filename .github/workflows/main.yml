@@ -26,9 +26,17 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build Debug APK
+      - name: Unpack Latest ZIP & Build Debug APK
         run: |
-          if [ -f "NhiMy_Assistant/build.gradle.kts" ]; then cd NhiMy_Assistant; fi
+          LATEST_ZIP=$(ls -1 NhiMy_TroLy_v*.zip 2>/dev/null | sort -V | tail -n1)
+          if [ -n "$LATEST_ZIP" ]; then
+            echo "Found latest ZIP: $LATEST_ZIP"
+            rm -rf _build_src
+            unzip -qo "$LATEST_ZIP" -d _build_src
+            cd _build_src
+          elif [ -f "NhiMy_Assistant/build.gradle.kts" ]; then
+            cd NhiMy_Assistant
+          fi
           gradle assembleDebug --no-daemon
 
       - name: Upload Nhi My Tro Ly APK Artifact
@@ -42,7 +50,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ROOT_DIR="."
-          if [ -f "NhiMy_Assistant/build.gradle.kts" ]; then ROOT_DIR="NhiMy_Assistant"; fi
+          if [ -f "_build_src/app/build.gradle.kts" ]; then
+            ROOT_DIR="_build_src"
+          elif [ -f "NhiMy_Assistant/build.gradle.kts" ]; then
+            ROOT_DIR="NhiMy_Assistant"
+          fi
           APK_PATH="$ROOT_DIR/app/build/outputs/apk/debug/app-debug.apk"
           cp "$APK_PATH" "NhiMy_TroLy_Latest.apk"
 
